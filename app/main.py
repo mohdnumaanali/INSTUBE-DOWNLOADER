@@ -73,6 +73,19 @@ import yt_dlp as _yt_dlp
 
 _dl_router = _APIRouter()
 
+import os as _os
+
+def _apply_yt_auth(d: dict) -> dict:
+    d["source_address"] = "0.0.0.0"
+    raw_cookies = _os.environ.get("YOUTUBE_COOKIES", "").strip()
+    if raw_cookies:
+        cookie_path = _Path("/tmp/yt_cookies.txt")
+        cookie_path.write_text(raw_cookies.replace("\n", "
+") + "
+", encoding="utf-8")
+        d["cookiefile"] = str(cookie_path)
+    return d
+
 class _YtdlpReq(_BaseModel):
     url: str
     format_id: str = "best_mp4"
@@ -126,7 +139,7 @@ def _ytdlp_inspect(req: _YtdlpReq):
     url = req.url.strip()
     if not any(d in url.lower() for d in ("youtube.com", "youtu.be", "instagram.com")):
         raise _HTTPException(status_code=400, detail="Please paste a valid YouTube or Instagram link.")
-    opts = {"quiet": True, "no_warnings": True, "skip_download": True, "noplaylist": True}
+    opts = _apply_yt_auth({"quiet": True, "no_warnings": True, "skip_download": True, "noplaylist": True})
     try:
         with _yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
@@ -168,13 +181,13 @@ def _ytdlp_download(req: _YtdlpReq):
         "best_mp4": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
     }
 
-    ydl_opts = {
+    ydl_opts = _apply_yt_auth({
         "outtmpl": outtmpl,
         "restrictfilenames": True,
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
-    }
+    })
 
     if req.format_id == "mp3":
         ydl_opts["format"] = "bestaudio/best"
