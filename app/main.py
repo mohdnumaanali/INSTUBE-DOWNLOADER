@@ -74,16 +74,26 @@ import yt_dlp as _yt_dlp
 _dl_router = _APIRouter()
 
 import os as _os
+import base64 as _base64
 
 def _apply_yt_auth(d: dict) -> dict:
     d["source_address"] = "0.0.0.0"
-    raw_cookies = _os.environ.get("YOUTUBE_COOKIES", "").strip()
-    if raw_cookies:
+    d["sleep_interval_requests"] = 1
+    raw = _os.environ.get("YOUTUBE_COOKIES", "").strip()
+    if raw:
+        if "# Netscape" not in raw and "	" not in raw:
+            try:
+                raw = _base64.b64decode(raw).decode("utf-8", errors="ignore")
+            except Exception:
+                pass
         cookie_path = _Path("/tmp/yt_cookies.txt")
-        cookie_path.write_text(raw_cookies.replace("\n", "
+        cookie_path.write_text(raw.replace("\r\n", "
+").replace("\n", "
 ") + "
 ", encoding="utf-8")
         d["cookiefile"] = str(cookie_path)
+    else:
+        d["extractor_args"] = {"youtube": {"player_client": ["tv", "mweb", "web"]}}
     return d
 
 class _YtdlpReq(_BaseModel):
