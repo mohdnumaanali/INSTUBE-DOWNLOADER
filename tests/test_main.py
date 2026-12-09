@@ -69,6 +69,21 @@ def test_inspect_link_only_validates_supported_urls(client):
     }
 
 
+def test_crawler_files_are_served_with_expected_content_types(client):
+    robots_response = client.get("/robots.txt")
+    sitemap_response = client.get("/sitemap.xml")
+
+    assert robots_response.status_code == 200
+    assert robots_response.headers["content-type"] == "text/plain; charset=utf-8"
+    assert "User-agent: *" in robots_response.text
+    assert "Sitemap: https://instube-downloader.onrender.com/sitemap.xml" in robots_response.text
+
+    assert sitemap_response.status_code == 200
+    assert sitemap_response.headers["content-type"] == "application/xml"
+    assert "<loc>https://instube-downloader.onrender.com/</loc>" in sitemap_response.text
+    assert "<lastmod>2026-12-09</lastmod>" in sitemap_response.text
+
+
 def test_inspect_link_rejects_unsupported_and_lookalike_urls(client):
     response = client.post(
         "/api/inspect-link",

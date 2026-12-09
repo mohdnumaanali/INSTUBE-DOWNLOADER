@@ -403,6 +403,16 @@ def home() -> FileResponse:
     return FileResponse(ASSETS_DIR / "index.html")
 
 
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt() -> FileResponse:
+    return FileResponse(ASSETS_DIR / "robots.txt", media_type="text/plain")
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def sitemap_xml() -> FileResponse:
+    return FileResponse(ASSETS_DIR / "sitemap.xml", media_type="application/xml")
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {
