@@ -78,8 +78,7 @@ import base64 as _base64
 from pathlib import Path as _CookiePath
 
 def _apply_yt_auth(d: dict) -> dict:
-    d["source_address"] = "0.0.0.0"
-    d["sleep_interval_requests"] = 1
+    d["no_color"] = True
     raw = _os.environ.get("YOUTUBE_COOKIES", "").strip()
     if raw:
         if "# Netscape" not in raw and "\t" not in raw:
@@ -91,8 +90,6 @@ def _apply_yt_auth(d: dict) -> dict:
         cookie_path = _CookiePath("/tmp/yt_cookies.txt")
         cookie_path.write_text(raw + "\n", encoding="utf-8")
         d["cookiefile"] = str(cookie_path)
-    else:
-        d["extractor_args"] = {"youtube": {"player_client": ["tv", "mweb", "web"]}}
     return d
 
 class _YtdlpReq(_BaseModel):
