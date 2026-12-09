@@ -16,6 +16,8 @@ const toast = document.querySelector("#toast");
 const recentJobsList = document.querySelector("#recent-jobs-list");
 const refreshJobsButton = document.querySelector("#refresh-jobs");
 const MAX_UPLOAD_BYTES = 250 * 1024 * 1024;
+const isLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const unsupportedWebLinkMessage = "Only public Instagram links are supported on the web version.";
 const operationLabels = {
   compress: "Compress my video",
   convert: "Convert my video",
@@ -31,7 +33,16 @@ function showLinkResult(message, isError = false) {
   linkResult.hidden = false;
 }
 
+if (!isLocalhost) {
+  document.querySelector('[data-platform="YouTube"]').hidden = true;
+  document.querySelector("#link-description").textContent =
+    "Paste a public Instagram Reel or video link to inspect and download in MP4.";
+  linkInput.placeholder = "https://www.instagram.com/reel/...";
+  document.querySelector('label[for="video-url"]').textContent = "Instagram URL";
+}
+
 function choosePlatform(platform) {
+  if (!isLocalhost && platform === "YouTube") return;
   selectedPlatform = platform;
   for (const button of platformButtons) {
     const active = button.dataset.platform === platform;
@@ -52,12 +63,31 @@ function platformFromUrl(value) {
   return null;
 }
 
+function isYouTubeUrl(value) {
+  try {
+    const parsed = new URL(value.includes("://") ? value : `https://${value}`);
+    const hostname = parsed.hostname.toLowerCase();
+    return hostname === "youtube.com"
+      || hostname.endsWith(".youtube.com")
+      || hostname === "youtu.be"
+      || hostname.endsWith(".youtu.be");
+  } catch {
+    return false;
+  }
+}
+
 platformButtons.forEach((button) => {
   button.addEventListener("click", () => choosePlatform(button.dataset.platform));
 });
 
 linkInput.addEventListener("input", () => {
-  const detected = platformFromUrl(linkInput.value.trim());
+  const value = linkInput.value.trim();
+  if (!isLocalhost && isYouTubeUrl(value)) {
+    showLinkResult(unsupportedWebLinkMessage, true);
+    return;
+  }
+  linkResult.hidden = true;
+  const detected = platformFromUrl(value);
   if (detected) choosePlatform(detected);
 });
 
@@ -76,6 +106,10 @@ linkForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const url = linkInput.value.trim();
   if (!url) return;
+  if (!isLocalhost && isYouTubeUrl(url)) {
+    showLinkResult(unsupportedWebLinkMessage, true);
+    return;
+  }
   const submitButton = linkForm.querySelector('button[type="submit"]');
   submitButton.disabled = true;
   submitButton.querySelector("span:first-child").textContent = "Checking...";
@@ -331,6 +365,10 @@ function showToast(message) {
     const input = findLinkInput();
     if (!input) return false;
     const url = (input.value || "").trim();
+    if (!isLocalhost && isYouTubeUrl(url)) {
+      showLinkResult(unsupportedWebLinkMessage, true);
+      return true;
+    }
     if (!url || (!url.toLowerCase().includes("youtu") && !url.toLowerCase().includes("instagram"))) {
       return false;
     }
