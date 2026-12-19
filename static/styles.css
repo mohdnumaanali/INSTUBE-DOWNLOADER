@@ -177,6 +177,24 @@ h1, h2, h3 { font-family: var(--font-display); }
 .workspace-note { display: flex; align-items: center; gap: 7px; margin: 12px 0 0; color: #777987; font-size: 9px; }
 .workspace-note span { color: #87cba5; font-size: 12px; }
 
+.seo-section { padding-top: 94px; }
+.seo-section-heading { max-width: 690px; margin-bottom: 27px; }
+.seo-section-heading h2, .seo-faq > h2 { margin: 0; font-size: clamp(25px, 3.2vw, 33px); font-weight: 600; letter-spacing: -.05em; line-height: 1.2; }
+.seo-section-heading > p { margin: 10px 0 0; color: #9698a8; font-size: 12px; }
+.seo-content { display: grid; grid-template-columns: .85fr 1.15fr; gap: 18px; }
+.seo-steps, .seo-faq { margin: 0; padding: 23px; border: 1px solid rgba(255,255,255,.085); border-radius: 11px; background: linear-gradient(145deg, rgba(19,20,28,.8), rgba(13,14,20,.78)); }
+.seo-steps { display: grid; align-content: start; gap: 0; list-style: none; }
+.seo-steps li { display: grid; grid-template-columns: 35px minmax(0, 1fr); gap: 10px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.seo-steps li:first-child { padding-top: 0; }
+.seo-steps li:last-child { padding-bottom: 0; border-bottom: 0; }
+.seo-steps li > span { color: #aa96e6; font: 600 11px var(--font-display); }
+.seo-steps h3, .seo-faq-item h3 { margin: 0 0 5px; font-size: 12px; font-weight: 600; }
+.seo-steps p, .seo-faq-item p { margin: 0; color: #9698a8; font-size: 10px; line-height: 1.7; }
+.seo-steps code, .seo-faq-item code { color: #c5b3ff; font: inherit; }
+.seo-faq > h2 { margin-bottom: 15px; font-size: 21px; }
+.seo-faq-item { padding: 13px 0; border-top: 1px solid var(--line); }
+.seo-faq-item:first-of-type { padding-top: 0; border-top: 0; }
+
 .how-section { display: grid; grid-template-columns: .8fr 1.7fr; gap: 75px; padding-top: 105px; padding-bottom: 94px; }
 .how-title h2 { font-size: 31px; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -240,6 +258,9 @@ h1, h2, h3 { font-family: var(--font-display); }
   .local-badge { margin-top: 15px; }
   .workspace-controls { flex-direction: column; gap: 8px; }
   .setting-control { width: 100%; }
+  .seo-section { padding-top: 75px; }
+  .seo-content { grid-template-columns: 1fr; }
+  .seo-steps, .seo-faq { padding: 19px; }
   .how-section { grid-template-columns: 1fr; gap: 29px; padding-top: 75px; padding-bottom: 66px; }
   .steps { gap: 13px; }
   .step h3 { font-size: 11px; }
